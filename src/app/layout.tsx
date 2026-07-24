@@ -6,8 +6,6 @@ import {
   Noto_Serif_Georgian,
 } from "next/font/google";
 import { RestaurantJsonLd } from "@/components/RestaurantJsonLd";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
@@ -116,9 +114,7 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <RestaurantJsonLd />
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
+        {children}
       </body>
     </html>
   );

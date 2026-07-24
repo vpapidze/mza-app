@@ -1,6 +1,6 @@
 # მზა · MZA
 
-Next.js App Router site for **მზა** — Georgian café & restaurant in Tbilisi. Built with React Server Components; only the mobile nav header is a Client Component.
+Next.js App Router site for **მზა** — Georgian café & restaurant in Tbilisi. Menu and contact settings are editable via Supabase + `/admin`.
 
 ## Run
 
@@ -9,18 +9,32 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). Admin: [http://localhost:3000/admin](http://localhost:3000/admin).
 
-## Pages
+## Supabase setup (one-time)
 
-| Route | Description |
+1. Add env vars (already in `.env.local` locally; also set in Vercel):
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+2. In Supabase SQL Editor, run:
+   - `supabase/schema.sql`
+   - `supabase/seed.sql`
+3. **Authentication → Users → Add user** (email + password) for admin login.
+4. Ensure Email provider is enabled under Authentication → Providers.
+
+## Admin
+
+| Route | Purpose |
 | --- | --- |
-| `/` | Home — hero, philosophy, signature dishes, coffee, press, CTA |
-| `/menu` | Seasonal menu |
-| `/about` | Story, values, team, coffee program |
-| `/contact` | Address, hours, map |
+| `/admin/login` | Sign in |
+| `/admin` | Dashboard |
+| `/admin/menu` | Edit menu sections/items |
+| `/admin/settings` | Phone, address, hours, Facebook, map |
 
-## RSC structure
+Public site falls back to static defaults if tables are empty or unreachable.
 
-- **Server Components** — all pages, footer, menu data (`src/lib/menu.ts`)
-- **Client Component** — `SiteHeader` only (mobile menu + active route)
+## Translations
+
+1. Run `supabase/translations.sql` in the SQL Editor.
+2. Edit copy at `/admin/translations` (textareas, grouped by page).
+3. Use `*emphasized*` for italic highlights; `{year}` / `{address}` where noted.

@@ -4,19 +4,26 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-const nav = [
-  { to: "/", label: "მთავარი" },
-  { to: "/menu", label: "მენიუ" },
-  { to: "/about", label: "ჩვენ შესახებ" },
-  { to: "/contact", label: "კონტაქტი" },
-] as const;
+type NavItem = { to: string; label: string };
+
+type SiteHeaderProps = {
+  brand: string;
+  brandSubtitle: string;
+  menuAriaLabel: string;
+  nav: NavItem[];
+};
 
 function isActive(pathname: string, to: string) {
   if (to === "/") return pathname === "/";
   return pathname === to || pathname.startsWith(`${to}/`);
 }
 
-export function SiteHeader() {
+export function SiteHeader({
+  brand,
+  brandSubtitle,
+  menuAriaLabel,
+  nav,
+}: SiteHeaderProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -25,10 +32,10 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
         <Link href="/" className="flex items-baseline gap-3">
           <span className="font-display text-2xl leading-none tracking-tight text-foreground">
-            მზა
+            {brand}
           </span>
           <span className="hidden font-mono text-2xl uppercase tracking-tight text-muted-foreground sm:inline">
-            · MZA
+            {brandSubtitle}
           </span>
         </Link>
         <nav className="hidden items-center gap-10 md:flex">
@@ -48,7 +55,7 @@ export function SiteHeader() {
         </nav>
         <button
           type="button"
-          aria-label="მენიუ"
+          aria-label={menuAriaLabel}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
           className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 md:hidden"

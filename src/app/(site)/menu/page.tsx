@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { menuSections } from "@/lib/menu";
+import { EmText } from "@/components/EmText";
+import { getMenuSections } from "@/lib/data";
+import { getTranslations, t } from "@/lib/translations";
 
 export const metadata: Metadata = {
   title: "მენიუ",
@@ -29,7 +31,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function MenuPage() {
+export default async function MenuPage() {
+  const [menuSections, tr] = await Promise.all([
+    getMenuSections(),
+    getTranslations(),
+  ]);
+
   return (
     <>
       <section className="relative pt-40 pb-24">
@@ -43,14 +50,13 @@ export default function MenuPage() {
         </div>
         <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
           <p className="font-mono text-[11px] uppercase tracking-[0.4em] text-gold">
-            Menu · სეზონი 2026
+            {t(tr, "menu.hero.kicker")}
           </p>
           <h1 className="mt-6 font-display text-6xl leading-[1.25] lg:text-8xl">
-            მენიუ, რომელიც <em className="italic text-forest">ცოცხლობს</em>.
+            <EmText text={t(tr, "menu.hero.title")} />
           </h1>
           <p className="mt-8 max-w-xl text-base leading-relaxed text-muted-foreground">
-            ჩვენი მენიუ ყოველ თვე იცვლება ბაზრის მიხედვით. ქვემოთ — მიმდინარე
-            შერჩევა. კითხვების შემთხვევაში მოგვმართეთ.
+            {t(tr, "menu.hero.body")}
           </p>
         </div>
       </section>
@@ -59,7 +65,7 @@ export default function MenuPage() {
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           {menuSections.map((s) => (
             <div
-              key={s.title}
+              key={s.id}
               className="grid gap-12 border-t border-border py-20 lg:grid-cols-12"
             >
               <header className="lg:sticky lg:top-32 lg:col-span-4 lg:self-start">
@@ -71,7 +77,7 @@ export default function MenuPage() {
               <ul className="space-y-12 lg:col-span-7 lg:col-start-6">
                 {s.items.map((it) => (
                   <li
-                    key={it.name}
+                    key={it.id}
                     className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-2"
                   >
                     {it.img && (
@@ -105,7 +111,7 @@ export default function MenuPage() {
           ))}
 
           <p className="mt-16 border-t border-border pt-10 text-center font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-            ფასები მოცემულია ლარში. მომსახურე გადასახადი — 10%.
+            {t(tr, "menu.footer.disclaimer")}
           </p>
         </div>
       </section>

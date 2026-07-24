@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { EmText } from "@/components/EmText";
+import { getSiteSettings } from "@/lib/data";
+import { getTranslations, t } from "@/lib/translations";
 
 export const metadata: Metadata = {
   title: "კონტაქტი",
@@ -27,17 +30,19 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const [s, tr] = await Promise.all([getSiteSettings(), getTranslations()]);
+  const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(s.map_embed_query)}&z=16&ie=UTF8&output=embed`;
+
   return (
     <>
       <section className="pt-40 pb-16">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <p className="font-mono text-[11px] uppercase tracking-[0.4em] text-gold">
-            კონტაქტი
+            {t(tr, "contact.hero.kicker")}
           </p>
           <h1 className="mt-6 max-w-4xl font-display text-6xl leading-[0.95] lg:text-8xl">
-            მოგესალმებით.{" "}
-            <em className="italic text-forest">დაგელოდებით</em>.
+            <EmText text={t(tr, "contact.hero.title")} />
           </h1>
         </div>
       </section>
@@ -47,60 +52,64 @@ export default function ContactPage() {
           <div className="grid gap-16 lg:grid-cols-2">
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.4em] text-gold">
-                მისამართი
+                {t(tr, "contact.address.label")}
               </p>
               <p className="mt-4 font-display text-3xl leading-tight">
-                ფარნავაზ მეფის გამზირი N22
+                {s.address_street}
                 <br />
-                თბილისი, საქართველო
+                {s.address_city}, {s.address_country}
               </p>
             </div>
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.4em] text-gold">
-                დაკავშირება
+                {t(tr, "contact.connect.label")}
               </p>
               <div className="mt-4 space-y-2">
                 <a
-                  href="tel:+995551588522"
+                  href={`tel:${s.phone}`}
                   className="block font-display text-2xl hover:text-gold"
                 >
-                  +995 551 58 85 22
+                  {s.phone_display}
                 </a>
                 <a
-                  href="mailto:beqapapidze92@gmail.com"
+                  href={`mailto:${s.email}`}
                   className="block font-display text-2xl hover:text-gold"
                 >
-                  beqapapidze92@gmail.com
+                  {s.email}
                 </a>
               </div>
             </div>
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.4em] text-gold">
-                სამუშაო საათები
+                {t(tr, "contact.hours.label")}
               </p>
               <dl className="mt-4 max-w-md space-y-2 text-base">
                 <div className="flex justify-between border-b border-border py-2">
-                  <dt>ორშ – პარ</dt>
-                  <dd className="font-display text-forest">08:00 — 23:00</dd>
+                  <dt>{t(tr, "contact.hours.weekdayLabel")}</dt>
+                  <dd className="font-display text-forest">
+                    {s.hours_weekday.replace(/^.*?·\s*/, "") || s.hours_weekday}
+                  </dd>
                 </div>
                 <div className="flex justify-between border-b border-border py-2">
-                  <dt>შაბ – კვი</dt>
-                  <dd className="font-display text-forest">09:00 — 00:00</dd>
+                  <dt>{t(tr, "contact.hours.weekendLabel")}</dt>
+                  <dd className="font-display text-forest">
+                    {s.hours_weekend.replace(/^.*?·\s*/, "") || s.hours_weekend}
+                  </dd>
                 </div>
               </dl>
             </div>
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.4em] text-gold">
-                სოციალური
+                {t(tr, "contact.social.label")}
               </p>
               <div className="mt-4 flex gap-6 font-display text-lg">
                 <a
-                  href="https://www.facebook.com/profile.php?id=61592118841230"
+                  href={s.facebook}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-gold"
                 >
-                  Facebook
+                  {t(tr, "contact.social.facebook")}
                 </a>
               </div>
             </div>
@@ -111,12 +120,12 @@ export default function ContactPage() {
       <section className="pb-32">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <p className="font-mono text-[11px] uppercase tracking-[0.4em] text-gold">
-            რუკა
+            {t(tr, "contact.map.kicker")}
           </p>
           <div className="mt-8 overflow-hidden rounded-2xl border border-border shadow-2xl">
             <iframe
-              title="მზა-ს მდებარეობა"
-              src="https://maps.google.com/maps?q=Parnavaz+Mepe+Avenue+22,+Tbilisi,+Georgia&z=16&ie=UTF8&output=embed"
+              title={t(tr, "contact.map.iframeTitle")}
+              src={mapSrc}
               width="100%"
               height="480"
               style={{ border: 0 }}
@@ -127,7 +136,7 @@ export default function ContactPage() {
             />
           </div>
           <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-            ფარნავაზ მეფის გამზირი N22, თბილისი, საქართველო
+            {s.address_street}, {s.address_city}, {s.address_country}
           </p>
         </div>
       </section>
