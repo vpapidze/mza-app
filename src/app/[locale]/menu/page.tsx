@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { EmText } from "@/components/EmText";
 import { getMenuSections } from "@/lib/data";
+import { isLocale, type Locale } from "@/lib/i18n";
 import { getTranslations, t } from "@/lib/translations";
 
 export const metadata: Metadata = {
@@ -15,11 +17,9 @@ export const metadata: Metadata = {
     "სეზონური მენიუ თბილისი",
     "Georgian menu Tbilisi",
   ],
-  alternates: { canonical: "/menu" },
   openGraph: {
     title: "მენიუ · მზა",
     description: "სეზონური ქართული სამზარეულო თბილისში.",
-    url: "/menu",
     type: "website",
     images: [{ url: "/dish.jpg", alt: "მზას მენიუ" }],
   },
@@ -31,10 +31,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function MenuPage() {
+export default async function MenuPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: raw } = await params;
+  if (!isLocale(raw)) notFound();
+  const locale = raw as Locale;
+
   const [menuSections, tr] = await Promise.all([
-    getMenuSections(),
-    getTranslations(),
+    getMenuSections(locale),
+    getTranslations(locale),
   ]);
 
   return (

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { EmText } from "@/components/EmText";
 import { getSiteSettings } from "@/lib/data";
+import { isLocale, localizedPath, type Locale } from "@/lib/i18n";
 import { siteConfig } from "@/lib/site";
+import { localizedAddress } from "@/lib/supabase/types";
 import { getTranslations, t } from "@/lib/translations";
 
 export const metadata: Metadata = {
@@ -11,11 +14,9 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   keywords: [...siteConfig.keywords],
-  alternates: { canonical: "/" },
   openGraph: {
     title: siteConfig.title,
     description: siteConfig.description,
-    url: "/",
     type: "website",
   },
   twitter: {
@@ -25,8 +26,20 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function Home() {
-  const [s, tr] = await Promise.all([getSiteSettings(), getTranslations()]);
+export default async function Home({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: raw } = await params;
+  if (!isLocale(raw)) notFound();
+  const locale = raw as Locale;
+
+  const [s, tr] = await Promise.all([
+    getSiteSettings(),
+    getTranslations(locale),
+  ]);
+  const addr = localizedAddress(s, locale);
 
   const signature = [
     {
@@ -85,13 +98,13 @@ export default async function Home() {
           </p>
           <div className="mt-10 flex flex-wrap gap-4">
             <Link
-              href="/menu"
+              href={localizedPath(locale, "/menu")}
               className="inline-flex items-center gap-3 border border-gold bg-gold px-8 py-4 text-xs uppercase tracking-[0.25em] text-forest transition hover:bg-transparent hover:text-gold"
             >
               {t(tr, "home.hero.ctaMenu")}
             </Link>
             <Link
-              href="/about"
+              href={localizedPath(locale, "/about")}
               className="inline-flex items-center gap-3 border border-cream/40 px-8 py-4 text-xs uppercase tracking-[0.25em] text-cream transition hover:border-cream"
             >
               {t(tr, "home.hero.ctaAbout")}
@@ -144,7 +157,7 @@ export default async function Home() {
               </h2>
             </div>
             <Link
-              href="/menu"
+              href={localizedPath(locale, "/menu")}
               className="hidden text-xs uppercase tracking-[0.25em] text-forest hover:text-gold md:inline-block"
             >
               {t(tr, "home.signature.cta")}
@@ -243,11 +256,11 @@ export default async function Home() {
             </div>
             <div className="space-y-6">
               <p className="text-base leading-relaxed text-muted-foreground">
-                {t(tr, "home.visit.body", { address: s.address_street })}
+                {t(tr, "home.visit.body", { address: addr.street })}
               </p>
               <div className="flex flex-wrap gap-4">
                 <Link
-                  href="/contact"
+                  href={localizedPath(locale, "/contact")}
                   className="inline-flex items-center border border-forest bg-forest px-8 py-4 text-xs uppercase tracking-[0.25em] text-primary-foreground transition hover:bg-transparent hover:text-forest"
                 >
                   {t(tr, "home.visit.ctaContact")}

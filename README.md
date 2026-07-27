@@ -33,8 +33,13 @@ Open [http://localhost:3000](http://localhost:3000). Admin: [http://localhost:30
 
 Public site falls back to static defaults if tables are empty or unreachable.
 
-## Translations
+## Languages
 
-1. Run `supabase/translations.sql` in the SQL Editor.
-2. Edit copy at `/admin/translations` (textareas, grouped by page).
-3. Use `*emphasized*` for italic highlights; `{year}` / `{address}` where noted.
+Public URLs use prefixes: `/ka`, `/en`, `/ru` (default redirect `/` → `/ka`).
+
+1. Run `supabase/i18n.sql` in the SQL Editor (adds EN/RU columns).
+2. Edit copy at `/admin/translations` (3 textareas per key).
+3. Edit menu EN/RU fields in `/admin/menu`.
+4. Edit address RU in `/admin/settings`.
+
+Use `*emphasized*` for italic highlights; `{year}` / `{address}` where noted.

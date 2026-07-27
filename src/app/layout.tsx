@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import type { Metadata } from "next";
 import {
   Cormorant_Garamond,
@@ -6,6 +7,7 @@ import {
   Noto_Serif_Georgian,
 } from "next/font/google";
 import { RestaurantJsonLd } from "@/components/RestaurantJsonLd";
+import { defaultLocale, isLocale, localeHtmlLang } from "@/lib/i18n";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
@@ -29,7 +31,7 @@ const notoSerifGeorgian = Noto_Serif_Georgian({
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
   weight: ["400", "500"],
 });
 
@@ -53,9 +55,11 @@ export const metadata: Metadata = {
     telephone: false,
   },
   alternates: {
-    canonical: "/",
+    canonical: `/${defaultLocale}`,
     languages: {
-      "ka-GE": "/",
+      ka: "/ka",
+      en: "/en",
+      ru: "/ru",
     },
   },
   robots: {
@@ -72,7 +76,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: siteConfig.title,
     description: siteConfig.description,
-    url: "/",
+    url: `/${defaultLocale}`,
     siteName: `${siteConfig.name} · ${siteConfig.nameEn}`,
     locale: siteConfig.locale,
     type: "website",
@@ -102,14 +106,19 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const headerLocale = (await headers()).get("x-locale") ?? defaultLocale;
+  const lang = isLocale(headerLocale)
+    ? localeHtmlLang[headerLocale]
+    : localeHtmlLang[defaultLocale];
+
   return (
     <html
-      lang="ka"
+      lang={lang}
       className={`${cormorant.variable} ${notoSansGeorgian.variable} ${notoSerifGeorgian.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">

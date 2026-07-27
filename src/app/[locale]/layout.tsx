@@ -1,17 +1,30 @@
+import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { isLocale, locales, type Locale } from "@/lib/i18n";
 import { getTranslations, t } from "@/lib/translations";
 
-export default async function SiteLayout({
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
+
+export default async function LocaleLayout({
   children,
+  params,
 }: {
   children: React.ReactNode;
+  params: Promise<{ locale: string }>;
 }) {
-  const tr = await getTranslations();
+  const { locale: raw } = await params;
+  if (!isLocale(raw)) notFound();
+  const locale = raw as Locale;
+
+  const tr = await getTranslations(locale);
 
   return (
     <>
       <SiteHeader
+        locale={locale}
         brand={t(tr, "nav.brand")}
         brandSubtitle={t(tr, "nav.brandSubtitle")}
         menuAriaLabel={t(tr, "nav.menuAriaLabel")}
@@ -23,7 +36,7 @@ export default async function SiteLayout({
         ]}
       />
       <main className="flex-1">{children}</main>
-      <SiteFooter />
+      <SiteFooter locale={locale} />
     </>
   );
 }

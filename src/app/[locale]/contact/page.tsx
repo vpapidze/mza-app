@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { EmText } from "@/components/EmText";
 import { getSiteSettings } from "@/lib/data";
+import { isLocale, type Locale } from "@/lib/i18n";
+import { localizedAddress } from "@/lib/supabase/types";
 import { getTranslations, t } from "@/lib/translations";
 
 export const metadata: Metadata = {
@@ -14,11 +17,9 @@ export const metadata: Metadata = {
     "MZA contact",
     "Tbilisi restaurant address",
   ],
-  alternates: { canonical: "/contact" },
   openGraph: {
     title: "კონტაქტი · მზა",
     description: "მისამართი, საათები და Facebook.",
-    url: "/contact",
     type: "website",
     images: [{ url: "/hero.jpg", alt: "მზა · კონტაქტი" }],
   },
@@ -30,8 +31,20 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function ContactPage() {
-  const [s, tr] = await Promise.all([getSiteSettings(), getTranslations()]);
+export default async function ContactPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: raw } = await params;
+  if (!isLocale(raw)) notFound();
+  const locale = raw as Locale;
+
+  const [s, tr] = await Promise.all([
+    getSiteSettings(),
+    getTranslations(locale),
+  ]);
+  const addr = localizedAddress(s, locale);
   const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(s.map_embed_query)}&z=16&ie=UTF8&output=embed`;
 
   return (
@@ -41,7 +54,7 @@ export default async function ContactPage() {
           <p className="font-mono text-[11px] uppercase tracking-[0.4em] text-gold">
             {t(tr, "contact.hero.kicker")}
           </p>
-          <h1 className="mt-6 max-w-4xl font-display text-6xl leading-[0.95] lg:text-8xl">
+          <h1 className="mt-6 max-w-4xl font-display text-3xl leading-[1.1] sm:text-5xl sm:leading-[0.95] lg:text-8xl">
             <EmText text={t(tr, "contact.hero.title")} />
           </h1>
         </div>
@@ -54,10 +67,10 @@ export default async function ContactPage() {
               <p className="font-mono text-[11px] uppercase tracking-[0.4em] text-gold">
                 {t(tr, "contact.address.label")}
               </p>
-              <p className="mt-4 font-display text-3xl leading-tight">
-                {s.address_street}
+              <p className="mt-4 font-display text-xl leading-tight sm:text-2xl lg:text-3xl">
+                {addr.street}
                 <br />
-                {s.address_city}, {s.address_country}
+                {addr.city}, {addr.country}
               </p>
             </div>
             <div>
@@ -67,13 +80,13 @@ export default async function ContactPage() {
               <div className="mt-4 space-y-2">
                 <a
                   href={`tel:${s.phone}`}
-                  className="block font-display text-2xl hover:text-gold"
+                  className="block font-display text-lg hover:text-gold sm:text-xl lg:text-2xl"
                 >
                   {s.phone_display}
                 </a>
                 <a
                   href={`mailto:${s.email}`}
-                  className="block font-display text-2xl hover:text-gold"
+                  className="block break-all font-display text-lg hover:text-gold sm:text-xl lg:text-2xl"
                 >
                   {s.email}
                 </a>
@@ -102,7 +115,7 @@ export default async function ContactPage() {
               <p className="font-mono text-[11px] uppercase tracking-[0.4em] text-gold">
                 {t(tr, "contact.social.label")}
               </p>
-              <div className="mt-4 flex gap-6 font-display text-lg">
+              <div className="mt-4 flex gap-6 font-display text-base sm:text-lg">
                 <a
                   href={s.facebook}
                   target="_blank"
@@ -136,7 +149,7 @@ export default async function ContactPage() {
             />
           </div>
           <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-            {s.address_street}, {s.address_city}, {s.address_country}
+            {addr.street}, {addr.city}, {addr.country}
           </p>
         </div>
       </section>

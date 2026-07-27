@@ -4,6 +4,8 @@ import {
   translationDefaults,
   translationGroups,
 } from "@/lib/translations/defaults";
+import { translationDefaultsEn } from "@/lib/translations/defaults-en";
+import { translationDefaultsRu } from "@/lib/translations/defaults-ru";
 
 export default async function AdminTranslationsPage({
   searchParams,
@@ -12,11 +14,19 @@ export default async function AdminTranslationsPage({
 }) {
   const { error, saved, group: groupParam } = await searchParams;
   const supabase = await createClient();
-  const { data } = await supabase.from("translations").select("key, value");
+  const { data } = await supabase
+    .from("translations")
+    .select("key, value, value_ka, value_en, value_ru");
 
-  const current: Record<string, string> = { ...translationDefaults };
+  const currentKa: Record<string, string> = { ...translationDefaults };
+  const currentEn: Record<string, string> = { ...translationDefaultsEn };
+  const currentRu: Record<string, string> = { ...translationDefaultsRu };
+
   for (const row of data ?? []) {
-    if (row.key) current[row.key] = row.value ?? "";
+    if (!row.key) continue;
+    currentKa[row.key] = row.value_ka || row.value || currentKa[row.key] || "";
+    currentEn[row.key] = row.value_en || currentEn[row.key] || "";
+    currentRu[row.key] = row.value_ru || currentRu[row.key] || "";
   }
 
   const activeGroup =
@@ -27,7 +37,7 @@ export default async function AdminTranslationsPage({
       <div>
         <h1 className="text-2xl font-semibold">ტექსტები</h1>
         <p className="mt-1 text-sm text-zinc-500">
-          საიტის ყველა ტექსტის რედაქტირება. ხაზგასმისთვის გამოიყენეთ{" "}
+          სამი ენა: ქართული (ნაგულისხმევი), English, Русский. ხაზგასმა:{" "}
           <code className="font-mono">*ტექსტი*</code>. ცვლადები:{" "}
           <code className="font-mono">{"{year}"}</code>,{" "}
           <code className="font-mono">{"{address}"}</code>.
@@ -63,25 +73,31 @@ export default async function AdminTranslationsPage({
 
       <form
         action={updateTranslationsAction}
-        className="space-y-6 rounded-lg border border-zinc-200 bg-white p-6"
+        className="space-y-8 rounded-lg border border-zinc-200 bg-white p-6"
       >
         <h2 className="text-lg font-medium">{activeGroup.title}</h2>
         {activeGroup.keys.map((key) => (
-          <label key={key} className="block text-sm">
-            <span className="mb-1 block font-mono text-xs text-zinc-500">
-              {key}
-            </span>
+          <div key={key} className="space-y-3 border-b border-zinc-100 pb-6">
+            <p className="font-mono text-xs text-zinc-500">{key}</p>
             <input type="hidden" name="key" value={key} />
-            <textarea
-              name="value"
-              rows={Math.min(
-                8,
-                Math.max(3, Math.ceil((current[key]?.length ?? 0) / 60)),
-              )}
-              defaultValue={current[key] ?? ""}
-              className="w-full rounded border border-zinc-300 px-3 py-2 font-sans text-sm leading-relaxed outline-none focus:ring-2 focus:ring-zinc-400"
-            />
-          </label>
+            {(
+              [
+                ["value_ka", "ქართული (KA)", currentKa[key] ?? ""],
+                ["value_en", "English (EN)", currentEn[key] ?? ""],
+                ["value_ru", "Русский (RU)", currentRu[key] ?? ""],
+              ] as const
+            ).map(([name, label, val]) => (
+              <label key={name} className="block text-sm">
+                <span className="mb-1 block text-zinc-600">{label}</span>
+                <textarea
+                  name={name}
+                  rows={Math.min(8, Math.max(3, Math.ceil(val.length / 60)))}
+                  defaultValue={val}
+                  className="w-full rounded border border-zinc-300 px-3 py-2 text-sm leading-relaxed outline-none focus:ring-2 focus:ring-zinc-400"
+                />
+              </label>
+            ))}
+          </div>
         ))}
         <button
           type="submit"

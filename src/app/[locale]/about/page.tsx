@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { EmText } from "@/components/EmText";
+import { isLocale, type Locale } from "@/lib/i18n";
 import { getTranslations, t } from "@/lib/translations";
 
 export const metadata: Metadata = {
@@ -13,11 +15,9 @@ export const metadata: Metadata = {
     "MZA about",
     "Georgian restaurant story",
   ],
-  alternates: { canonical: "/about" },
   openGraph: {
     title: "ჩვენ შესახებ · მზა",
     description: "მზას ისტორია, გუნდი და ფილოსოფია.",
-    url: "/about",
     type: "website",
     images: [{ url: "/interior.jpg", alt: "მზას ინტერიერი" }],
   },
@@ -29,8 +29,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function AboutPage() {
-  const tr = await getTranslations();
+export default async function AboutPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: raw } = await params;
+  if (!isLocale(raw)) notFound();
+  const locale = raw as Locale;
+  const tr = await getTranslations(locale);
 
   const values = [1, 2, 3].map((n) => ({
     n: t(tr, `about.values.item${n}.numeral`),

@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { defaultLocale, localizedPath } from "@/lib/i18n";
 import { getTranslations, t } from "@/lib/translations";
 
 export default async function NotFound() {
-  const tr = await getTranslations();
+  const locale = defaultLocale;
+  const tr = await getTranslations(locale);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -17,7 +19,7 @@ export default async function NotFound() {
           {t(tr, "notFound.body")}
         </p>
         <Link
-          href="/"
+          href={localizedPath(locale)}
           className="mt-8 inline-flex items-center justify-center rounded-none border border-forest bg-forest px-6 py-3 text-xs font-medium uppercase tracking-[0.2em] text-primary-foreground transition hover:bg-forest/90"
         >
           {t(tr, "notFound.cta")}

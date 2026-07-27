@@ -1,8 +1,14 @@
 import { getSiteSettings } from "@/lib/data";
+import type { Locale } from "@/lib/i18n";
+import { localizedAddress } from "@/lib/supabase/types";
 import { getTranslations, t } from "@/lib/translations";
 
-export async function SiteFooter() {
-  const [s, tr] = await Promise.all([getSiteSettings(), getTranslations()]);
+export async function SiteFooter({ locale }: { locale: Locale }) {
+  const [s, tr] = await Promise.all([
+    getSiteSettings(),
+    getTranslations(locale),
+  ]);
+  const addr = localizedAddress(s, locale);
 
   return (
     <footer className="border-t border-border/60 bg-forest text-primary-foreground">
@@ -21,9 +27,9 @@ export async function SiteFooter() {
             {t(tr, "footer.addressLabel")}
           </p>
           <p className="mt-4 text-sm text-primary-foreground/80">
-            {s.address_street}
+            {addr.street}
             <br />
-            {s.address_city}, {s.address_country}
+            {addr.city}, {addr.country}
           </p>
         </div>
         <div>
